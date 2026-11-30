@@ -1,0 +1,22 @@
+{
+  "name": "andon-8d",
+  "version": "1.0.0",
+  "license": "MIT",
+  "private": true,
+  "devDependencies": {
+    "eslint": "^8.56.0",
+    "eslint-plugin-react-hooks": "^4.6.0"
+  },
+  "dependencies": {
+    "@forge/api": "^8.5.1",
+    "@forge/resolver": "^2.0.2"
+  },
+  "description": "Andon 8D \u2014 8D problem solving for Jira, with lessons-learned recall (Atlassian Forge app)",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "build": "cd static/app && npm install && npm run build",
+    "deploy": "./deploy.sh",
+    "seed": "node scripts/seed-demo.mjs"
+  },
+  "type": "module"
+}

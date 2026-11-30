@@ -1,0 +1,119 @@
+modules:
+  jira:issuePanel:
+    - key: andon-8d-panel
+      resource: ui
+      resolver:
+        function: resolver
+      viewportSize: xlarge
+      title: Andon 8D
+      icon: resource:ui;icon.svg
+  jira:globalPage:
+    - key: andon-8d-board
+      resource: ui
+      resolver:
+        function: resolver
+      title: Andon 8D board
+      icon: resource:ui;icon.svg
+  jira:entityProperty:
+    - key: andon-8d-index
+      entityType: issue
+      propertyKey: andon8d
+      values:
+        - path: idx.stage
+          type: string
+          searchAlias: andonStage
+        - path: idx.part
+          type: string
+          searchAlias: andonPart
+        - path: idx.customer
+          type: text
+          searchAlias: andonCustomer
+        - path: idx.open
+          type: string
+          searchAlias: andonOpen
+        - path: idx.opened
+          type: date
+          searchAlias: andonOpened
+  rovo:agent:
+    - key: andon-8d-coach
+      name: 8D Coach
+      description: Knows every 8D on this site. Tells you what a problem still needs, which customer deadlines are slipping, and what past problems like this one turned out to be.
+      icon: resource:ui;icon.svg
+      prompt: resource:agent;prompt.txt
+      conversationStarters:
+        - What does this 8D still need before the next stage?
+        - Which 8Ds are past a customer deadline?
+        - Have we seen a problem like this before?
+      actions:
+        - andon-8d-status
+        - andon-8d-overdue
+        - andon-8d-similar
+  action:
+    - key: andon-8d-status
+      name: Get 8D status
+      function: rovo-status
+      actionVerb: GET
+      description: Returns the 8D (D0–D8) record of one Jira issue — current stage, what is missing to close it, customer clock status, root causes and corrective actions. Use it when the user asks about the 8D of an issue.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: false
+          description: The Jira issue key that holds the 8D, e.g. QE-12. Leave empty to use the issue the user is viewing.
+    - key: andon-8d-overdue
+      name: List overdue 8Ds
+      function: rovo-overdue
+      actionVerb: GET
+      description: Lists every open 8D that has missed a customer deadline (containment D3, corrective action D5 or closure D8), with what is still missing.
+      inputs:
+        scope:
+          title: Scope
+          type: string
+          required: false
+          description: Optional free text, ignored. All open 8Ds on the site are checked.
+    - key: andon-8d-similar
+      name: Find similar past 8Ds
+      function: rovo-similar
+      actionVerb: GET
+      description: Finds past 8Ds whose problem description resembles a described failure, and returns their verified root causes, corrective actions and lessons learned. Use it when someone asks whether a problem happened before.
+      inputs:
+        problem:
+          title: Problem description
+          type: string
+          required: true
+          description: A description of the failure, e.g. "burr on punched mounting hole".
+        partNumber:
+          title: Part number
+          type: string
+          required: false
+          description: Optional part number; the same part ranks higher.
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: rovo-status
+      handler: index.rovoGetStatus
+    - key: rovo-overdue
+      handler: index.rovoListOverdue
+    - key: rovo-similar
+      handler: index.rovoFindSimilar
+resources:
+  - key: ui
+    path: static/app/dist
+  - key: agent
+    path: src/agent
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:space:confluence
+    - read:page:confluence
+    - write:page:confluence
+  content:
+    styles:
+      - unsafe-inline
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/2bcecdfd-4e59-4851-b0d9-0830f016f9ff
