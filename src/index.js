@@ -216,7 +216,7 @@ resolver.define('similar', async ({ context, payload }) => {
   const key = context.extension.issue.key;
   const corpus = (await allEightDs()).filter((x) => x.key !== key);
   const hits = similar({ key, text: payload.text, partNumber: payload.partNumber }, corpus.map((c) => ({ key: c.key, summary: c.summary, state: c.state })));
-  return hits.map((h) => ({ key: h.key, summary: h.summary, score: Math.round(h.score * 100), samePart: h.samePart, shared: h.shared.slice(0, 6), partNumber: h.state.partNumber, customer: h.state.customer, closed: !!h.state.closedAt, ...lessonsOf(h.state) }));
+  return hits.map((h) => ({ key: h.key, summary: h.summary, score: Math.min(99, Math.round(h.textScore * 100)), samePart: h.samePart, shared: h.shared.slice(0, 6), partNumber: h.state.partNumber, customer: h.state.customer, closed: !!h.state.closedAt, ...lessonsOf(h.state) }));
 });
 
 /** Everything the 8D board needs. */
@@ -277,10 +277,13 @@ resolver.define('publish', async ({ context, payload }) => {
     }
   }
   if (!page) {
-    const res = await api.asUser().requestConfluence(route`/wiki/api/v2/pages`, {
+    const create = (t) => api.asUser().requestConfluence(route`/wiki/api/v2/pages`, {
       method: 'POST', headers,
-      body: JSON.stringify({ spaceId: payload.spaceId, status: 'current', title, body: { representation: 'storage', value: body } }),
+      body: JSON.stringify({ spaceId: payload.spaceId, status: 'current', title: t, body: { representation: 'storage', value: body } }),
     });
+    let res = await create(title);
+    // A page with this title may already exist (e.g. an earlier report of a reopened 8D): keep both.
+    if (res.status === 400 || res.status === 409) res = await create(`${title} (${nowIso().slice(0, 16).replace('T', ' ')} UTC)`.slice(0, 255));
     if (!res.ok) throw new Error(`Confluence ${res.status}: ${(await res.text()).slice(0, 300)}`);
     page = await res.json();
   }
@@ -315,7 +318,7 @@ export async function rovoFindSimilar(payload) {
   const corpus = await allEightDs();
   const hits = similar({ key: payload.context?.jira?.issueKey, text, partNumber: payload.partNumber || '' }, corpus.map((c) => ({ key: c.key, summary: c.summary, state: c.state })), { limit: 5, min: 0.08 });
   if (!hits.length) return 'No similar past 8D found.';
-  return hits.map((h) => ({ key: h.key, summary: h.summary, similarity: `${Math.round(h.score * 100)}%`, samePart: h.samePart, ...lessonsOf(h.state) }));
+  return hits.map((h) => ({ key: h.key, summary: h.summary, textSimilarity: `${Math.min(99, Math.round(h.textScore * 100))}%`, samePart: h.samePart, ...lessonsOf(h.state) }));
 }
 
 /* -------------------------------- utils --------------------------------- */

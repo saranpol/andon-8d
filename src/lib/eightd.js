@@ -269,11 +269,12 @@ export function similar(query, corpus, { limit = 3, min = 0.12 } = {}) {
       const v = vec(d.toks);
       let dot = 0;
       for (const [t, w] of q) if (v.has(t)) dot += w * v.get(t);
-      let score = dot / (qn * norm(v));
+      const textScore = dot / (qn * norm(v));
+      let score = textScore;
       const samePart = query.partNumber && d.state.partNumber && query.partNumber.trim().toUpperCase() === d.state.partNumber.trim().toUpperCase();
       if (samePart) score += 0.25;
       const shared = [...q.keys()].filter((t) => v.has(t));
-      return { key: d.key, summary: d.summary, score: Math.min(1, score), samePart, shared, state: d.state };
+      return { key: d.key, summary: d.summary, score: Math.min(1, score), textScore, samePart, shared, state: d.state };
     })
     .filter((r) => r.score >= min)
     .sort((a, b) => b.score - a.score)
@@ -344,7 +345,7 @@ export function reportStorage(state, { key, summary, url }, nowIso, targets = DE
   const colour = { met: 'Green', late: 'Yellow', open: 'Blue', overdue: 'Red' };
   const parts = [];
   parts.push(`<p>${status(state.closedAt ? 'CLOSED' : `IN PROGRESS · ${state.stage}`, state.closedAt ? 'Green' : 'Blue')} Jira: <a href="${esc(url)}">${esc(key)}</a> · Customer: <strong>${esc(state.customer)}</strong> · Part: <strong>${esc(state.partNumber)}</strong> · Severity ${esc(state.severity)}</p>`);
-  parts.push(`<h2>Customer clocks</h2>${table(['Gate', 'Target', 'Due', 'Completed', 'Status'], cl.map((c) => [c.stage, `${c.days} day(s)`, c.dueAt.slice(0, 16).replace('T', ' '), c.doneAt ? c.doneAt.slice(0, 16).replace('T', ' ') : '—', c.status]))}`);
+  parts.push(`<h2>Customer clocks</h2>${table(['Gate', 'Target', 'Due (UTC)', 'Completed (UTC)', 'Status'], cl.map((c) => [c.stage, `${c.days} day(s)`, c.dueAt.slice(0, 16).replace('T', ' '), c.doneAt ? c.doneAt.slice(0, 16).replace('T', ' ') : '—', c.status]))}`);
   parts.push(`<p>${cl.map((c) => status(`${c.stage} ${c.status}`, colour[c.status])).join(' ')}</p>`);
   parts.push(`<h2>D0 Emergency response</h2><p>${esc(state.d0.emergency)}</p><p>Defects reported: ${esc(state.defectQty)}</p>`);
   parts.push(`<h2>D1 Team</h2><p>Champion: ${esc(state.d1.champion)}</p>${table(['Name', 'Role'], state.d1.members.map((x) => [x.name, x.role]))}`);

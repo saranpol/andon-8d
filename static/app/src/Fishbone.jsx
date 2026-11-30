@@ -6,10 +6,10 @@ import React from 'react';
  */
 const TOP = ['Machine', 'Method', 'Material'];
 const BOTTOM = ['Man', 'Measurement', 'Environment'];
-const W = 760;
+const W = 820;
 const H = 300;
 const SPINE_Y = 150;
-const ANCHORS = [235, 425, 615]; // where each bone meets the spine
+const ANCHORS = [320, 500, 680]; // where each bone meets the spine
 const SLANT = 110; // horizontal run of each bone
 const MAX_SHOWN = 4;
 
@@ -49,7 +49,7 @@ export default function Fishbone({ causes, head, selected, onSelect }) {
             <g key={c.id} onClick={() => onSelect(c.id)}>
               <line x1={x - 2} y1={y} x2={x - 22} y2={y} stroke="var(--border-strong)" strokeWidth="1" />
               <text className={cls} x={x - 26} y={y + 4} textAnchor="end">
-                {c.root ? '● ' : ''}{clip(c.text, 26)}
+                {c.root ? '● ' : ''}{clip(c.text, 22)}
               </text>
               <title>{`${c.text} — ${c.status}${c.root ? ', ROOT CAUSE' : ''}`}</title>
             </g>
@@ -64,11 +64,11 @@ export default function Fishbone({ causes, head, selected, onSelect }) {
   const lines = wrap(head, 14, 6);
   return (
     <svg className="fish" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Fishbone diagram">
-      <line className="spine" x1={20} y1={SPINE_Y} x2={650} y2={SPINE_Y} />
-      <polygon points={`650,${SPINE_Y - 8} 662,${SPINE_Y} 650,${SPINE_Y + 8}`} fill="var(--text)" />
-      <rect className="headbox" x={660} y={SPINE_Y - 56} width={96} height={112} rx={8} />
+      <line className="spine" x1={20} y1={SPINE_Y} x2={700} y2={SPINE_Y} />
+      <polygon points={`700,${SPINE_Y - 8} 712,${SPINE_Y} 700,${SPINE_Y + 8}`} fill="var(--text)" />
+      <rect className="headbox" x={716} y={SPINE_Y - 56} width={96} height={112} rx={8} />
       {lines.map((l, i) => (
-        <text key={i} className="headtxt" x={708} y={SPINE_Y - (lines.length - 1) * 7.5 + i * 15 + 4} textAnchor="middle">{l}</text>
+        <text key={i} className="headtxt" x={764} y={SPINE_Y - (lines.length - 1) * 7.5 + i * 15 + 4} textAnchor="middle">{l}</text>
       ))}
       {TOP.map((c, i) => bone(c, i, true))}
       {BOTTOM.map((c, i) => bone(c, i, false))}

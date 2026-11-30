@@ -322,7 +322,7 @@ function Lessons({ text, partNumber }) {
           <div className="row">
             <a className="t" onClick={() => router.open(`/browse/${h.key}`)}>{h.key}</a>
             <span className="grow">{h.summary}</span>
-            <span className="lz purple">{h.score}% match</span>
+            <span className="lz purple" title="Text similarity of the problem descriptions">{h.score}% similar</span>
             {h.samePart && <span className="lz red">same part</span>}
           </div>
           {h.rootCauses.length > 0 && (
@@ -404,8 +404,6 @@ function D4({ state, update }) {
   const [cat, setCat] = useState('Machine');
   const [text, setText] = useState('');
   const causes = state.d4.causes;
-  const c = causes.find((x) => x.id === sel);
-  const setC = (k, v) => update((s) => { const x = s.d4.causes.find((y) => y.id === sel); x[k] = v; if (k === 'status' && v !== 'verified') x.root = false; return s; });
   const add = () => {
     if (!text.trim()) return;
     const id = newId();
@@ -417,26 +415,32 @@ function D4({ state, update }) {
       <Fishbone causes={causes} head={state.d2.statement || state.d2.what || 'Problem'} selected={sel} onSelect={setSel} />
       <div className="legend">
         <span>suspect</span><span style={{ fontWeight: 650 }}>verified</span><span style={{ textDecoration: 'line-through' }}>ruled out</span><span style={{ color: 'var(--red-text)', fontWeight: 800 }}>ROOT CAUSE</span>
-        <span className="muted">Click a cause to edit it.</span>
+        <span className="muted">Verify each cause with data; prove the root causes with a 5-Why below.</span>
       </div>
       <div className="row" style={{ marginBottom: 12 }}>
         <select style={{ width: 150 }} value={cat} onChange={(e) => setCat(e.target.value)}>{CATEGORIES.map((x) => <option key={x}>{x}</option>)}</select>
         <input type="text" className="grow" placeholder="Possible cause, e.g. punch worn beyond limit" value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} />
         <button className="btn" onClick={add}>+ Add cause</button>
       </div>
-      {c && (
-        <div className="past" style={{ marginBottom: 12 }}>
-          <div className="row wrapx">
-            <b className="grow">{c.cat}: {c.text}</b>
-            <select style={{ width: 130 }} value={c.status} onChange={(e) => setC('status', e.target.value)}>
-              <option value="suspect">Suspect</option><option value="verified">Verified by data</option><option value="ruledOut">Ruled out</option>
-            </select>
-            <label className="check"><input type="checkbox" disabled={c.status !== 'verified'} checked={!!c.root} onChange={(e) => setC('root', e.target.checked)} /> Root cause</label>
-            <select style={{ width: 170 }} value={c.kind || 'occurrence'} onChange={(e) => setC('kind', e.target.value)}>
-              <option value="occurrence">Why it occurred</option><option value="escape">Why it escaped detection</option>
-            </select>
-            <button className="btn danger" onClick={() => { update((s) => { s.d4.causes = s.d4.causes.filter((y) => y.id !== sel); delete s.d4.whys[sel]; return s; }); setSel(null); }}>Delete</button>
-          </div>
+      {causes.length > 0 && (
+        <div className="list causes">
+          {causes.map((x) => {
+            const set = (k, v) => update((s) => { const y = s.d4.causes.find((z) => z.id === x.id); y[k] = v; if (k === 'status' && v !== 'verified') y.root = false; return s; }, { now: k !== 'text' });
+            return (
+              <div key={x.id} data-cause={x.text} className={`item ${sel === x.id ? 'selrow' : ''} ${x.root ? 'rootrow' : ''}`} onClick={() => setSel(x.id)}>
+                <span className="lz" style={{ width: 92, textAlign: 'center' }}>{x.cat}</span>
+                <span className="txt" style={{ textDecoration: x.status === 'ruledOut' ? 'line-through' : 'none', fontWeight: x.root ? 700 : 400 }}>{x.text}</span>
+                <select aria-label="Status" style={{ width: 128 }} value={x.status} onChange={(e) => set('status', e.target.value)}>
+                  <option value="suspect">Suspect</option><option value="verified">Verified</option><option value="ruledOut">Ruled out</option>
+                </select>
+                <label className="check" style={{ margin: 0 }} title={x.status !== 'verified' ? 'Verify it with data first' : ''}><input type="checkbox" aria-label="Root cause" disabled={x.status !== 'verified'} checked={!!x.root} onChange={(e) => set('root', e.target.checked)} /> Root</label>
+                <select aria-label="Kind" style={{ width: 132 }} value={x.kind || 'occurrence'} disabled={!x.root} onChange={(e) => set('kind', e.target.value)}>
+                  <option value="occurrence">Why it occurred</option><option value="escape">Why it escaped</option>
+                </select>
+                <button className="btn danger" aria-label="Delete cause" onClick={() => update((s) => { s.d4.causes = s.d4.causes.filter((y) => y.id !== x.id); delete s.d4.whys[x.id]; return s; }, { now: true })}>✕</button>
+              </div>
+            );
+          })}
         </div>
       )}
       {rootCauses(state).map((r) => (
@@ -529,7 +533,12 @@ function Publish({ state, setState, setError }) {
   const [space, setSpace] = useState('');
   const [busy, setBusy] = useState(false);
   const load = async () => {
-    try { const s = await call('spaces'); setSpaces(s); setSpace(s[0]?.id || ''); } catch (e) { setError(e.message); }
+    try {
+      const s = await call('spaces');
+      setSpaces(s);
+      // Prefer a quality space if the site has one.
+      setSpace((s.find((x) => /quality|8d|qa/i.test(x.name)) || s[0])?.id || '');
+    } catch (e) { setError(e.message); }
   };
   const publish = async () => {
     setBusy(true);
