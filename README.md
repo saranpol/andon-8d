@@ -8,6 +8,11 @@ It is built for manufacturing quality teams, such as automotive suppliers, who m
 
 ![8D board](docs/board.png)
 
+## Install for judges
+
+**[Install Andon 8D (Jira + Confluence)](https://developer.atlassian.com/console/install/2bcecdfd-4e59-4851-b0d9-0830f016f9ff?signature=AYABePIGFx7ZTtG0jyvtHt5THIAAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBEIp3w9GRW%2FaIC63%2FAom%2BLgAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDLJ6hjDcYYZv5jMX8gIBEIA7sFLbwygeKD%2FtSacsbmgxYHIde0apac8aT9fi9i9u%2BDqHPISL1ROopuxYNIazCUxQEcEmsqBZswHH5DkAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgFHbIr1dzAM3Z0iMkFdrdeeAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMPTENVrvU8SYUY0ZnAgEQgDtpSx1H2Kkj7bVcj5CE3qbj8tUJdB%2F5m%2BhyHz8ng1q%2FeAjW4mAqxfMTcI0kDSaOLdaownm2bL7EzMktMQAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAb3mvcM2zXPJKFeVNZNjeuwAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAwE1%2BlzSp1NOxVu6TUCARCAO8FuTJ6ncxmb91QiGL%2FJYtytiXmNJhtK6dpdeaABzGb687utoUt%2BAAjwAFq8qYTwibvgqfTvJfLWdCumAgAAAAAMAAAQAAAAAAAAAAAAAAAAAB8e2b7oQgUYsyodzatGMAf%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADKDn7ri0qCVLaK%2FJM5XT5oCBmHFB7n2R3alPCqheE1ZFKKkNazV2fRivZBxIdI9DG%2FFOiDm6w6Em0w3AqlUa6H4UZ0%3D&product=jira&product=confluence)**. This is the production build, shared with anyone.
+After installing, open any Jira issue, use the apps button next to the title → **Andon 8D** → **Start 8D**. The board is under **Apps → Andon 8D board**. The Rovo agent is **8D Coach**.
+
 ## The problem
 
 When a car maker rejects a supplier's parts, three clocks start. The supplier must **contain** the problem within 24 hours, have **permanent corrective actions** in about 10 days, and **close** the 8D within about 30 days.
